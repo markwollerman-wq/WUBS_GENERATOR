@@ -2,44 +2,45 @@ name: Build plugin
 
 on:
   push:
-    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    strategy:
-      matrix:
-        os: [macos-15]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --config Release -j$(sysctl -n hw.ncpu)
+        run: cmake --build build --config Release --parallel
 
       - name: Package
         run: |
           mkdir -p dist
-          cp -R build/DubstepMIDIGenerator_artefacts/Release/VST3/*.vst3 dist/
-          echo "Architectures:"
-          lipo -archs "dist/Dubstep MIDI Generator.vst3/Contents/MacOS/Dubstep MIDI Generator"
-          cd dist && zip -r ../DubstepMIDI-VST3-mac.zip *.vst3
+          cp -R "build/DubstepMIDIGenerator_artefacts/Release/VST3/Dubstep MIDI Generator.vst3" dist/
+          codesign --force --deep -s - "dist/Dubstep MIDI Generator.vst3"
+          echo "Architectures:"; lipo -archs "dist/Dubstep MIDI Generator.vst3/Contents/MacOS/Dubstep MIDI Generator"
+          cd dist
+          ditto -c -k --keepParent "Dubstep MIDI Generator.vst3" DubstepMIDI-VST3-mac.zip
+          rm -rf "Dubstep MIDI Generator.vst3"
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: DubstepMIDI-macOS
           path: dist
 
-      - name: Release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: v1.0.0-${{ github.run_number }}
-          files: DubstepMIDI-VST3-mac.zip
+      - name: Publish release
+        continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" dist/DubstepMIDI-VST3-mac.zip --repo "${{ github.repository }}" \
+            --title "Dubstep MIDI Generator build ${{ github.run_number }}" \
+            --notes "Mac build (Apple Silicon + Intel). Download DubstepMIDI-VST3-mac.zip."
