@@ -4,11 +4,11 @@ project(DubstepMIDIGenerator VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# ── Fetch JUCE ──────────────────────────────────────────────────
+# ── Fetch JUCE (zip archive — much faster than git clone) ──────
 include(FetchContent)
 FetchContent_Declare(JUCE
-    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG        7.0.9)
+    URL https://github.com/juce-framework/JUCE/archive/refs/tags/7.0.9.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP ON)
 FetchContent_MakeAvailable(JUCE)
 
 # ── Plugin target ───────────────────────────────────────────────
