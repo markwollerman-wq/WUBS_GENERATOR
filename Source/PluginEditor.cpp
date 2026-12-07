@@ -69,32 +69,32 @@ void DubstepMIDIEditor::paint (juce::Graphics& g)
     woller::drawGlossPanel (g, header.reduced (4, 4), 10.0f);
 
     // "WOLLER" neon text top-left
-    woller::drawNeonText (g, "WOLLER", { 14, 12, 100, 30 }, 15.0f);
+    woller::drawNeonText (g, "WOLLER", juce::Rectangle<int> (14, 12, 100, 30), 15.0f);
 
     // Plugin title
     g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
     g.setColour (woller::Colours::text);
-    g.drawText ("DUBSTEP MIDI GENERATOR", { 110, 12, 300, 30 },
+    g.drawText ("DUBSTEP MIDI GENERATOR", juce::Rectangle<int> (110, 12, 300, 30),
                 juce::Justification::centredLeft, false);
 
     // Version number top-right
     g.setFont (juce::FontOptions (11.0f));
     g.setColour (woller::Colours::textDim);
-    g.drawText ("v1.0.0", { getWidth() - 70, 14, 60, 24 },
+    g.drawText ("v1.0.0", juce::Rectangle<int> (getWidth() - 70, 14, 60, 24),
                 juce::Justification::centredRight, false);
 
     // Control labels
     g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
     g.setColour (woller::Colours::textDim);
-    g.drawText ("KEY",       { 14,  60, 50,  18 }, juce::Justification::centredLeft);
-    g.drawText ("SCALE",     { 160, 60, 60,  18 }, juce::Justification::centredLeft);
-    g.drawText ("INTENSITY", { 340, 60, 90,  18 }, juce::Justification::centredLeft);
+    g.drawText ("KEY",       juce::Rectangle<int> (14,  60, 50,  18), juce::Justification::centredLeft);
+    g.drawText ("SCALE",     juce::Rectangle<int> (160, 60, 60,  18), juce::Justification::centredLeft);
+    g.drawText ("INTENSITY", juce::Rectangle<int> (340, 60, 90,  18), juce::Justification::centredLeft);
 
     // BPM display
     g.setColour (woller::Colours::neon.withAlpha (0.7f));
     g.setFont (juce::FontOptions (11.0f));
     juce::String bpmText = juce::String (proc.getHostBpm(), 1) + " BPM";
-    g.drawText (bpmText, { getWidth() - 100, 65, 90, 18 },
+    g.drawText (bpmText, juce::Rectangle<int> (getWidth() - 100, 65, 90, 18),
                 juce::Justification::centredRight);
 }
 
