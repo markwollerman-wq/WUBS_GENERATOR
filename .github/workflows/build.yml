@@ -1,0 +1,45 @@
+name: Build plugin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [macos-14]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --config Release -j$(sysctl -n hw.ncpu)
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp -R build/DubstepMIDIGenerator_artefacts/Release/VST3/*.vst3 dist/
+          echo "Architectures:"
+          lipo -archs "dist/Dubstep MIDI Generator.vst3/Contents/MacOS/Dubstep MIDI Generator"
+          cd dist && zip -r ../DubstepMIDI-VST3-mac.zip *.vst3
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DubstepMIDI-macOS
+          path: dist
+
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v1.0.0-${{ github.run_number }}
+          files: DubstepMIDI-VST3-mac.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
